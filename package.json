@@ -7,8 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "ingest": "ts-node scripts/ingest.ts",
-    "ingest:gemini": "ts-node scripts/ingest-gemini.ts"
+    "ingest": "node --loader ts-node/esm scripts/ingest.ts",
+    "ingest:gemini": "node --loader ts-node/esm scripts/ingest-gemini.ts"
   },
   "dependencies": {
     "@google/genai": "^1.29.0",
