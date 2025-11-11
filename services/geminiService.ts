@@ -11,33 +11,6 @@ export function initialize() {
     ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 }
 
-async function delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-export async function createRagStore(displayName: string): Promise<string> {
-    if (!ai) throw new Error("Gemini AI not initialized");
-    const ragStore = await ai.fileSearchStores.create({ config: { displayName } });
-    if (!ragStore.name) {
-        throw new Error("Failed to create RAG store: name is missing.");
-    }
-    return ragStore.name;
-}
-
-export async function uploadToRagStore(ragStoreName: string, file: File): Promise<void> {
-    if (!ai) throw new Error("Gemini AI not initialized");
-    
-    let op = await ai.fileSearchStores.uploadToFileSearchStore({
-        fileSearchStoreName: ragStoreName,
-        file: file
-    });
-
-    while (!op.done) {
-        await delay(3000);
-        op = await ai.operations.get({operation: op});
-    }
-}
-
 export async function fileSearch(ragStoreName: string, query: string): Promise<QueryResult> {
     if (!ai) throw new Error("Gemini AI not initialized");
     const response: GenerateContentResponse = await ai.models.generateContent({
@@ -105,12 +78,3 @@ export async function generateExampleQuestions(ragStoreName: string): Promise<st
     }
 }
 
-
-export async function deleteRagStore(ragStoreName: string): Promise<void> {
-    if (!ai) throw new Error("Gemini AI not initialized");
-    // DO: Remove `(as any)` type assertion.
-    await ai.fileSearchStores.delete({
-        name: ragStoreName,
-        config: { force: true },
-    });
-}
